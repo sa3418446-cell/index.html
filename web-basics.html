@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الويب ببساطة: العميل والخادم و API</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--tx:#eef2ff;--mu:#aab6d8;--pr:#7c9cff;--ac:#38e1c6;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--glass:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{min-height:100%;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.8;overflow-x:hidden;
+background:linear-gradient(160deg,#050b1f 0%,#0b1a45 35%,#12307a 65%,#0a1635 100%);background-size:200% 200%;background-attachment:fixed;animation:bg 18s ease-in-out infinite alternate}
+@keyframes bg{to{background-position:100% 100%}}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none;animation:fl 14s ease-in-out infinite alternate}
+.o1{width:380px;height:380px;background:#2b4fd8;top:-80px;right:-80px}
+.o2{width:320px;height:320px;background:#0ea5a5;bottom:-60px;left:-60px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(40px,60px) scale(1.15)}}
+#bar{position:fixed;top:env(safe-area-inset-top,0px);right:0;height:4px;width:0;background:linear-gradient(90deg,var(--pr),var(--ac));z-index:50}
+.w{max-width:920px;margin:auto;padding:20px;position:relative;z-index:1}
+header{text-align:center;padding:60px 0 30px}
+.hero{font-size:4rem;display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+h1{font-size:2.5rem;margin:8px 0;font-weight:800;background:linear-gradient(90deg,#fff,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.6rem;margin:60px 0 16px;font-weight:800}
+h2 i{font-style:normal;color:var(--ac)}
+p{margin:0 0 10px;color:var(--mu)}
+.by{color:var(--tx);margin:8px 0 14px}
+.wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:9px 20px;border-radius:26px;box-shadow:0 6px 20px rgba(37,211,102,.35);transition:transform .2s}
+.wa:hover{transform:translateY(-3px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.c{background:var(--glass);border:1px solid var(--bd);border-radius:18px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s,border-color .25s}
+.c:hover{transform:translateY(-6px);border-color:var(--pr)}
+.c b{display:block;font-size:1.1rem}
+.c .e{font-size:2.2rem}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.stage{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--glass);border:1px solid var(--bd);border-radius:18px;padding:20px}
+.node{text-align:center;font-weight:700;min-width:90px}
+.node span{display:block;font-size:2.4rem}
+.track{flex:1;height:4px;background:var(--bd);position:relative;border-radius:4px}
+.pk{position:absolute;top:-14px;font-size:1.6rem;left:0;opacity:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font-family:inherit;font-size:.95rem;border:1px solid var(--bd);background:var(--glass);color:var(--tx);padding:8px 14px;border-radius:10px;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--pr)}
+button.on{background:var(--pr);color:#07112e;border-color:var(--pr);font-weight:700}
+.go{background:linear-gradient(90deg,var(--ok),var(--ac));color:#05241f;border:0;font-weight:800}
+pre{direction:ltr;text-align:left;background:rgba(3,8,25,.7);color:#dbe4ff;border:1px solid var(--bd);border-radius:12px;padding:12px;margin:0;font-size:.85rem;line-height:1.6;overflow-x:auto;min-height:90px;white-space:pre-wrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.lbl{font-weight:700;margin:0 0 4px}
+.st{display:inline-block;padding:2px 12px;border-radius:20px;color:#fff;font-weight:800;direction:ltr}
+.s2{background:var(--ok)}.s4{background:var(--warn)}.s5{background:var(--err)}
+.ex{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--glass);border:1px dashed var(--pr);min-height:50px}
+footer{text-align:center;color:var(--mu);padding:50px 0 30px}
+.c,button,.wa{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.c:active,button:active,.wa:active{transform:scale(.96)}
+.c.act{border-color:var(--ac);box-shadow:0 0 30px rgba(56,225,198,.28);transform:scale(1.03)}
+.c.pop{transform:scale(1.06);border-color:var(--pr);box-shadow:0 0 38px rgba(124,156,255,.45)}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.fe{position:fixed;bottom:-50px;z-index:0;opacity:.16;pointer-events:none;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(40deg)}}
+header{will-change:transform,opacity}
+.cp{border-top:1px solid var(--bd);margin-top:14px;padding-top:14px;color:var(--tx);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div id="bar"></div>
+<div class="w">
+<header>
+<div class="hero">🌐</div>
+<h1>الويب ببساطة</h1>
+<p>العميل، الخادم، GET و POST، رموز الحالة، API و JSON، كلها بتشبيه مطعم 🍽️</p>
+<p class="by">إعداد: <b>Sahar Foda</b> · <span dir="ltr">01106418157</span></p>
+<a class="wa" href="https://whatsapp.com/channel/0029VbDff9G2Jl8GQ75lFT0A" target="_blank" rel="noopener">💬 اضغط هنا للانضمام لقناة الواتساب · <span dir="ltr">01106418157</span></a>
+</header>
+
+<h2 class="rv"><i>01</i> القصة: مطعم</h2>
+<div class="grid">
+<div class="c rv"><div class="e">🧑‍💻</div><b>العميل (Client)</b><p>الزبون. هو المتصفح أو تطبيق الموبايل اللي بيطلب حاجة.</p></div>
+<div class="c rv"><div class="e">👨‍🍳</div><b>الخادم (Server)</b><p>المطبخ. كمبيوتر بيستنى الطلبات، يجهز الرد ويبعته.</p></div>
+<div class="c rv"><div class="e">🛎️</div><b>API</b><p>الويتر. وسيط بيحدد إزاي تطلب وإزاي ييجي الرد، من غير ما تدخل المطبخ.</p></div>
+<div class="c rv"><div class="e">📋</div><b>JSON</b><p>ورقة الطلب والرد. صيغة نص منظمة (اسم: قيمة) يفهمها الطرفين.</p></div>
+<div class="c rv"><div class="e">📖</div><b>GET</b><p>"هات لي المنيو". بتطلب بيانات من غير ما تغير حاجة.</p></div>
+<div class="c rv"><div class="e">📝</div><b>POST</b><p>"سجّل لي الطلب ده". بتبعت بيانات جديدة والخادم يحفظها.</p></div>
+</div>
+
+<h2 class="rv"><i>02</i> جرّب بنفسك: محاكي الطلبات</h2>
+<p class="rv">اختار طلب واضغط "إرسال" وشوف الرحلة والرد.</p>
+<div class="btns rv" id="opts"></div>
+<div class="stage rv">
+<div class="node"><span>🧑‍💻</span>العميل</div>
+<div class="track"><div class="pk" id="pk">✉️</div></div>
+<div class="node"><span>🖥️</span>الخادم</div>
+</div>
+<div class="btns rv"><button class="go" id="send">🚀 إرسال الطلب</button></div>
+<div class="two rv">
+<div><p class="lbl">📤 الطلب (Request)</p><pre id="req"></pre></div>
+<div><p class="lbl">📥 الرد (Response) <span id="stb"></span></p><pre id="res"></pre></div>
+</div>
+<div class="ex rv" id="ex"></div>
+
+<h2 class="rv"><i>03</i> رموز الحالة</h2>
+<div class="grid">
+<div class="c rv"><span class="st s2">200</span><b>تمام ✅</b><p>الطلب نجح ورجعلك اللي طلبته. (201 يعني اتعمل حاجة جديدة)</p></div>
+<div class="c rv"><span class="st s4">404</span><b>مش موجود 🔍</b><p>طلبت حاجة مش في المنيو. العنوان غلط أو المحتوى اتمسح. غلطة من العميل.</p></div>
+<div class="c rv"><span class="st s5">500</span><b>عطل في الخادم 🔥</b><p>المطبخ ولّع! الطلب سليم بس الخادم فيه مشكلة. غلطة من الخادم.</p></div>
+</div>
+<p class="rv" style="margin-top:14px">قاعدة سهلة: <b>2xx</b> نجاح، <b>4xx</b> غلطة منك، <b>5xx</b> غلطة منهم.</p>
+
+<footer class="rv">إنت دلوقتي فاهم أساسيات الويب 🎉<div class="cp">© 2026 جميع الحقوق محفوظة · Sahar Foda</div></footer>
+</div>
+
+<script>
+var R=[
+{m:"GET",p:"/menu",body:null,code:200,txt:"OK",res:{items:[{name:"بيتزا",price:120},{name:"برجر",price:95}]},ex:"طلبت المنيو بـ GET، والخادم لقاه ورجعه كـ JSON. كود 200 = كله تمام."},
+{m:"POST",p:"/orders",body:{item:"بيتزا",qty:2},code:201,txt:"Created",res:{orderId:1042,status:"قيد التحضير"},ex:"بعت طلب جديد بـ POST ومعاه بيانات JSON. الخادم سجّله ورد بـ 201 (اتعمل بنجاح)."},
+{m:"GET",p:"/sushi",body:null,code:404,txt:"Not Found",res:{error:"الصنف ده مش موجود"},ex:"طلبت حاجة مش موجودة في المنيو. 404 يعني العنوان ده مالوش وجود."},
+{m:"GET",p:"/kitchen",body:null,code:500,txt:"Internal Server Error",res:{error:"حصل عطل داخلي"},ex:"طلبك سليم بس الخادم نفسه فيه عطل. 500 يعني المشكلة عندهم مش عندك."}
+];
+var sel=0,busy=false,o=document.getElementById("opts");
+R.forEach(function(r,i){var b=document.createElement("button");b.textContent=r.m+" "+r.p;b.onclick=function(){sel=i;draw();};o.appendChild(b);});
+function draw(){
+for(var i=0;i<o.children.length;i++)o.children[i].className=i==sel?"on":"";
+var r=R[sel],t=r.m+" "+r.p+" HTTP/1.1\nHost: restaurant.com";
+if(r.body)t+="\nContent-Type: application/json\n\n"+JSON.stringify(r.body,null,2);
+document.getElementById("req").textContent=t;
+document.getElementById("res").textContent="في انتظار الإرسال...";
+document.getElementById("stb").innerHTML="";
+document.getElementById("ex").textContent="الشرح هيظهر هنا بعد الإرسال.";
+}
+function fly(a,b,em,cb){
+var p=document.getElementById("pk");p.textContent=em;p.style.transition="none";p.style.left=a+"%";p.style.opacity=1;
+setTimeout(function(){p.style.transition="left 1s ease";p.style.left=b+"%";},30);
+setTimeout(function(){p.style.opacity=0;cb();},1100);
+}
+document.getElementById("send").onclick=function(){
+if(busy)return;busy=true;var r=R[sel];
+document.getElementById("res").textContent="⏳ جاري الانتظار...";
+fly(95,0,"✉️",function(){setTimeout(function(){
+fly(0,95,r.code>=500?"🔥":"📦",function(){
+var c=r.code<300?"s2":r.code<500?"s4":"s5";
+document.getElementById("stb").innerHTML='<span class="st '+c+'">'+r.code+" "+r.txt+"</span>";
+document.getElementById("res").textContent="HTTP/1.1 "+r.code+" "+r.txt+"\nContent-Type: application/json\n\n"+JSON.stringify(r.res,null,2);
+document.getElementById("ex").textContent=r.ex;busy=false;});
+},400);});
+};
+draw();
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.15});
+document.querySelectorAll(".rv").forEach(function(el,i){el.style.transitionDelay=(i%3)*0.1+"s";io.observe(el);});
+addEventListener("scroll",function(){var h=document.documentElement;document.getElementById("bar").style.width=(scrollY/(h.scrollHeight-innerHeight||1)*100)+"%";},{passive:true});
+(function(){
+var tg=document.querySelectorAll(".c,button,.wa");
+tg.forEach(function(el){el.addEventListener("pointerdown",function(e){
+var r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,d=document.createElement("span");
+d.className="rp";d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";
+el.appendChild(d);setTimeout(function(){d.remove();},650);
+try{if(navigator.vibrate&&el.tagName!=="DIV")navigator.vibrate(15);}catch(x){}
+});});
+document.querySelectorAll(".c").forEach(function(c){c.addEventListener("click",function(){
+var was=c.classList.contains("pop");document.querySelectorAll(".c.pop").forEach(function(x){x.classList.remove("pop");});
+if(!was)c.classList.add("pop");});});
+var io2=new IntersectionObserver(function(es){es.forEach(function(e){e.target.style.transitionDelay="0s";e.target.classList.toggle("act",e.isIntersecting);});},{rootMargin:"-42% 0px -42% 0px"});
+document.querySelectorAll(".c").forEach(function(c){io2.observe(c);});
+var hd=document.querySelector("header");
+addEventListener("scroll",function(){var y=Math.min(scrollY,500);hd.style.transform="translateY("+(y*.35)+"px)";hd.style.opacity=Math.max(0,1-y/450);},{passive:true});
+["🌐","🍽️","📦","⚙️","💬","🔌","📋","✨"].forEach(function(em,i){
+var s=document.createElement("span");s.className="fe";s.textContent=em;
+s.style.cssText="left:"+(6+i*12)+"%;font-size:"+(22+i%3*10)+"px;animation-duration:"+(16+i*3)+"s;animation-delay:-"+(i*2.5)+"s";
+document.body.appendChild(s);});
+})();
+</script>
+</body>
+</html>
